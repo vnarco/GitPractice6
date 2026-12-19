@@ -1,6 +1,4 @@
 """Приложение для работы с двумерным массивом (меню, NumPy)."""
-import sys
-
 import numpy as np
 
 
@@ -175,18 +173,11 @@ def menu_tasks(ctx):
         else:
             print("Нет такого пункта, попробуйте ещё раз.")
 
-
-#   пункт 5: выход
-def menu_quit(ctx):
-    print("Работа программы завершена.")
-    sys.exit(0)
-
 MENU_HANDLERS = {
     "1": menu_set_dims,
     "2": menu_fill,
     "3": menu_show,
     "4": menu_tasks,
-    "5": menu_quit,
 }
 
 def main():
@@ -201,6 +192,9 @@ def main():
         pick = input("Выберите пункт меню: ").strip()
         if pick in MENU_HANDLERS:
             MENU_HANDLERS[pick](ctx)
+        if pick == '5':
+            print("Работа программы завершена.")
+            return
         else:
             print("Нет такого пункта, попробуйте ещё раз.")
 
