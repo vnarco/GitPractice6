@@ -4,10 +4,6 @@ import sys
 import numpy as np
 
 
-def stub_item(ctx):
-    print("Этот пункт меню пока не реализован.")
-
-
 def ask_int(question, lo=None, hi=None):
     """Запрашивает целое число, пока пользователь не введёт корректное."""
     while True:
@@ -184,15 +180,6 @@ def menu_tasks(ctx):
 def menu_quit(ctx):
     print("Работа программы завершена.")
     sys.exit(0)
-
-
-# MENU_HANDLERS = {
-#     "1": menu_set_dims,
-#     "2": menu_fill,
-#     "3": menu_show,
-#     "4": menu_tasks,
-#     "5": menu_quit,
-# }
 
 MENU_HANDLERS = {
     "1": menu_set_dims,
