@@ -30,19 +30,19 @@ def matrix_ready(ctx):
 
 #   пункт 1: ввод размера
 def menu_set_dims(ctx):
-    n_rows = ask_int("Количество строк (высота): ", lo=1)
-    n_cols = ask_int("Количество столбцов (ширина): ", lo=1)
-    ctx["dims"] = (n_rows, n_cols)
+    rows = ask_int("Количество строк (высота): ", lo=1)
+    cols = ask_int("Количество столбцов (ширина): ", lo=1)
+    ctx["dims"] = (rows, cols)
     ctx["matrix"] = None  # старый массив больше не подходит по размеру
-    print(f"Размер установлен: {n_rows} x {n_cols}. Теперь создайте массив.")
+    print(f"Размер установлен: {rows} x {cols}. Теперь создайте массив.")
 
 
 #   пункт 2: создание массива
 def fill_by_hand(n_rows, n_cols):
     matrix = np.zeros((n_rows, n_cols), dtype=int)
-    for i in range(n_rows):
-        for j in range(n_cols):
-            matrix[i, j] = ask_int(f"Элемент (строка {i + 1}, столбец {j + 1}): ")
+    for row in range(n_rows):
+        for col in range(n_cols):
+            matrix[row, col] = ask_int(f"Элемент (строка {row + 1}, столбец {col + 1}): ")
     return matrix
 
 
@@ -54,21 +54,21 @@ def menu_fill(ctx):
     if ctx["dims"] is None:
         print("Сначала введите размер массива (пункт 1).")
         return
-    n_rows, n_cols = ctx["dims"]
+    rows, cols = ctx["dims"]
     while True:
         print("\n1. Вручную")
         print("2. Автоматически (случайные числа -100..100)")
         print("3. Назад")
-        pick = input("Выберите способ: ").strip()
-        if pick == "1":
-            ctx["matrix"] = fill_by_hand(n_rows, n_cols)
+        choice = input("Выберите способ: ").strip()
+        if choice == "1":
+            ctx["matrix"] = fill_by_hand(rows, cols)
             print("Массив создан.")
             return
-        if pick == "2":
-            ctx["matrix"] = fill_random(n_rows, n_cols)
+        if choice == "2":
+            ctx["matrix"] = fill_random(rows, cols)
             print("Массив создан.")
             return
-        if pick == "3":
+        if choice == "3":
             return
         print("Нет такого пункта, попробуйте ещё раз.")
 
@@ -78,34 +78,30 @@ def menu_show(ctx):
     if not matrix_ready(ctx):
         return
     print("------ Ваш массив: ------")
-    for line in ctx["matrix"]:
-        print(" ".join(f"{item:4d}" for item in line))
+    for row in ctx["matrix"]:
+        print(" ".join(f"{item:4d}" for item in row))
     print("-------------------------")
 
 
 # пункт 4: функции обработки массива
 def negative_indexes(ctx):
     matrix = ctx["matrix"]
-    found = []
-    for i in range(matrix.shape[0]):
-        for j in range(matrix.shape[1]):
-            if matrix[i, j] < 0:
-                found.append((i, j))
-    if found:
-        print("Индексы отрицательных элементов (строка, столбец):")
-        for i, j in found:
-            print(f"  [{i}][{j}] = {int(matrix[i, j])}")
-    else:
+    indexes = np.argwhere(matrix < 0)
+    if indexes.size == 0:
         print("Отрицательных элементов нет.")
+        return
+    print("Индексы отрицательных элементов (строка, столбец):")
+    for row, col in indexes:
+        print(f"  [{row}][{col}] = {int(matrix[row, col])}")
 
 def odd_cross_sum(ctx):
     matrix = ctx["matrix"]
-    n_rows, n_cols = matrix.shape
+    rows, cols = matrix.shape
     total = 0
     count = 0
-    for i in range(1, n_rows, 2):
-        for j in range(1, n_cols, 2):
-            total += int(matrix[i, j])
+    for row in range(1, rows, 2):
+        for col in range(1, cols, 2):
+            total += int(matrix[row, col])
             count += 1
     if count:
         print(f"Сумма элементов на пересечении нечётных строк и столбцов: {total}")
@@ -115,14 +111,14 @@ def odd_cross_sum(ctx):
 def max_row_sum(ctx):
     matrix = ctx["matrix"]
     line_sums = matrix.sum(axis=1)
-    best = int(line_sums.argmax())
+    best = int(np.argmax(line_sums))
     print(f"Наибольшая сумма элементов ({int(line_sums[best])}) в строке {best + 1}:")
-    print(" ".join(map(str, matrix[best])))
+    print(" ".join(str(int(value)) for value in matrix[best]))
 
 def max_col_sum(ctx):
     matrix = ctx["matrix"]
     col_sums = matrix.sum(axis=0)
-    best = int(col_sums.argmax())
+    best = int(np.argmax(col_sums))
     print(f"Наибольшая сумма элементов ({int(col_sums[best])}) в столбце {best + 1}:")
     print(" ".join(str(int(matrix[i, best])) for i in range(matrix.shape[0])))
 
@@ -165,11 +161,11 @@ def menu_tasks(ctx):
         for num, (caption, _) in TASKS.items():
             print(f"{num}. {caption}")
         print("0. Назад")
-        pick = input("Выберите функцию: ").strip()
-        if pick == "0":
+        choice = input("Выберите функцию: ").strip()
+        if choice == "0":
             return
-        if pick in TASKS:
-            TASKS[pick][1](ctx)
+        if choice in TASKS:
+            TASKS[choice][1](ctx)
         else:
             print("Нет такого пункта, попробуйте ещё раз.")
 
@@ -189,12 +185,12 @@ def main():
         print("3. Просмотр созданного массива")
         print("4. Выполнение функций")
         print("5. Выход")
-        pick = input("Выберите пункт меню: ").strip()
-        if pick in MENU_HANDLERS:
-            MENU_HANDLERS[pick](ctx)
-        if pick == '5':
+        choice = input("Выберите пункт меню: ").strip()
+        if choice == '5':
             print("Работа программы завершена.")
             return
+        elif choice in MENU_HANDLERS:
+            MENU_HANDLERS[choice](ctx)
         else:
             print("Нет такого пункта, попробуйте ещё раз.")
 
