@@ -131,10 +131,13 @@ def max_col_sum(ctx):
     """Показывает столбец с максимальной суммой элементов."""
     matrix = ctx['matrix']
     col_sums = matrix.sum(axis=0)
-    best = int(np.argmax(col_sums))
-    print(f'Наибольшая сумма элементов ({int(col_sums[best])}) '
-          f'в столбце {best + 1}:')
-    print(' '.join(str(int(matrix[i, best])) for i in range(matrix.shape[0])))
+    best_value = int(col_sums.max())
+    best_cols = [j + 1 for j, s in enumerate(col_sums) if int(s) == best_value]
+    print(f'Наибольшая сумма элементов ({best_value}) '
+          f'в столбце(ах): {", ".join(map(str, best_cols))}')
+    for c in best_cols:
+        column = [str(int(matrix[i, c - 1])) for i in range(matrix.shape[0])]
+        print(f'  Столбец {c}:', ' '.join(column))
 
 
 def positive_in_no_zero_rows(ctx):
